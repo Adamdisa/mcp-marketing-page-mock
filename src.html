@@ -1,0 +1,578 @@
+<meta charset="utf-8">
+<title>Wix in Your AI</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+<style>
+/* Layout concept: centered, headless-style hero whose headline rotates through every agent; a running logo strip; a chat replaying real ChatGPT answers on a Wix demo site; use-case cards that open in the chosen agent; one final connect block. */
+:root{
+  color-scheme:light;
+  --bg:#F5F7FB; --surface:#FFFFFF; --ink:#0A1226; --muted:#58627A; --line:#E1E6F0;
+  --blue:#116DFF; --blue-ink:#FFFFFF; --blue-soft:#E6EFFF; --chip:#FFFFFF; --chip-line:#E1E6F0;
+  --ok:#0E9F6E; --shadow:0 1px 2px rgba(10,18,38,.06),0 12px 40px rgba(10,18,38,.08);
+  --display:'Bricolage Grotesque','Helvetica Neue',Arial,sans-serif;
+  --body:'Instrument Sans','Helvetica Neue',Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:10px}
+.wrap{max-width:1120px;margin:0 auto}
+section{padding-block:clamp(56px,9vw,112px)}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.lead{color:var(--muted);font-size:clamp(17px,2.2vw,21px);max-width:34em}
+
+/* nav */
+nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:20px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.logo svg{height:26px;width:auto;color:var(--ink)}
+.logo span{font-size:14px;color:var(--muted);border-left:1px solid var(--line);padding-left:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font:600 16px/1 var(--body);text-decoration:none;
+  border-radius:999px;padding:14px 22px;border:1.5px solid transparent;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s}
+.btn-primary{background:var(--blue);color:var(--blue-ink)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 24px color-mix(in srgb,var(--blue) 40%,transparent)}
+nav .btn{padding:11px 18px;font-size:15px}
+
+/* hero */
+.hero{text-align:center;padding-block:clamp(40px,7vw,88px) clamp(40px,6vw,72px)}
+.hero h1{font-size:clamp(40px,8vw,92px);max-width:11em;margin:20px auto 0}
+.rot{display:inline-grid;vertical-align:bottom;text-align:left}
+.rot>span{grid-area:1/1;display:inline-flex;align-items:center;gap:.22em;opacity:0;transform:translateY(.4em);transition:opacity .45s,transform .45s;color:var(--blue)}
+.rot>span.on{opacity:1;transform:none}
+.rot img{width:.78em;height:.78em;border-radius:.2em;background:var(--chip);padding:.1em;border:1px solid var(--chip-line);object-fit:contain}
+.hero .lead{margin:26px auto 0;text-align:center}
+.cta-row{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:36px}
+.agent-btn{display:inline-flex;align-items:center;gap:12px;padding:14px 26px 14px 16px;border-radius:999px;background:var(--ink);color:var(--bg);
+  font:600 18px/1 var(--body);text-decoration:none;transition:transform .15s,box-shadow .15s}
+.agent-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.agent-btn img{width:32px;height:32px;border-radius:50%;background:var(--chip);padding:6px;object-fit:contain}
+.more{display:block;margin-top:18px;font-size:15px;color:var(--muted)}
+.more a{color:var(--ink);font-weight:600}
+
+/* running strip */
+.strip{margin-top:clamp(40px,6vw,72px)}
+.strip p{font-size:14px;color:var(--muted);margin-bottom:18px}
+.strip p b{color:var(--ink)}
+.marquee{overflow:hidden;padding-block:8px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.track{display:flex;gap:14px;width:max-content;animation:run 38s linear infinite}
+.marquee:hover .track{animation-play-state:paused}
+@keyframes run{to{transform:translateX(calc(-50% - 7px))}}
+.pill{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:9px 22px 9px 10px;font-weight:600;font-size:16px;white-space:nowrap}
+a.pill{text-decoration:none;color:var(--ink);cursor:pointer;transition:border-color .15s,transform .15s,box-shadow .15s}
+a.pill:hover{border-color:var(--blue);transform:translateY(-2px);box-shadow:var(--shadow)}
+.pill img{width:34px;height:34px;border-radius:50%;background:var(--chip);border:1px solid var(--chip-line);padding:6px;object-fit:contain}
+
+/* demo */
+.demo-head{max-width:640px}
+.demo-head h2,.sec-head h2{font-size:clamp(32px,5vw,56px);margin-top:12px}
+.demo-head .lead,.sec-head .lead{margin-top:18px}
+.demo{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(20px,4vw,48px);margin-top:44px;align-items:start}
+.asks{display:flex;flex-direction:column;gap:10px}
+.ask{font:500 17px/1.35 var(--body);text-align:left;background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:18px;padding:16px 18px;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.ask:hover{border-color:var(--blue)}
+.ask[aria-selected="true"]{border-color:var(--blue);background:var(--blue-soft)}
+.ask small{display:block;color:var(--muted);font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.chat{background:var(--surface);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);overflow:hidden;min-width:0}
+.chat-top{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);font-weight:600;font-size:15px}
+.chat-top img{width:28px;height:28px;border-radius:50%;background:var(--chip);border:1px solid var(--chip-line);padding:5px;object-fit:contain}
+.chat-top .tag{margin-left:auto;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.msgs{padding:22px 18px 26px;display:flex;flex-direction:column;gap:18px;height:min(640px,78vh);overflow-y:auto}
+.bubble{max-width:88%;padding:13px 17px;border-radius:20px;font-size:16px;line-height:1.45}
+.me{align-self:flex-end;background:var(--bg);color:var(--ink);border-bottom-right-radius:6px}
+.ai{align-self:stretch;font-size:16px;line-height:1.5}
+.typing{align-self:flex-start;display:flex;gap:5px;padding:12px 4px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,60%,100%{opacity:.25}30%{opacity:1}}
+.note{font-size:13px;color:var(--muted);margin-top:14px}
+.worked{color:var(--muted);font-size:14px;margin-bottom:10px}
+.ai h4{font:700 20px/1.2 var(--display);letter-spacing:-.01em;margin:0}
+.ai h5{font:600 16px/1.3 var(--body);margin:16px 0 8px}
+.ai .sub{color:var(--muted);font-size:13px;margin:4px 0 12px}
+.ai .small{color:var(--muted);font-size:13.5px;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.stat{background:var(--surface);padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.stat span{font-size:13px;color:var(--muted)}
+.stat b{font:700 24px/1.1 var(--display)}
+.stat em{font-style:normal;font-size:12px;color:var(--ok)}
+.chartbox{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0 12px}
+.chartbox b{font-size:13px}
+.chartbox svg{width:100%;height:auto;display:block;margin-top:6px}
+.nexts{border:1px solid var(--line);border-radius:14px;padding:4px 14px}
+.nx{padding:12px 0;display:flex;flex-direction:column;gap:2px}
+.nx+.nx{border-top:1px solid var(--line)}
+.nxh{display:flex;align-items:center;gap:9px}.nxh svg{width:20px;height:20px;color:var(--blue);flex:none}
+.nx span{color:var(--muted);font-size:14.5px}
+.fake{margin-top:8px;text-align:center;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:500;background:var(--surface)}
+.fake.dark{background:var(--ink);color:var(--bg);border-color:var(--ink);margin-top:12px}
+.prods{border:1px solid var(--line);border-radius:14px;padding:6px 14px 14px;margin:10px 0 12px}
+.prod{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;padding:12px 0}
+.prod+.prod{border-top:1px solid var(--line)}
+.pimg{width:72px;height:72px;border-radius:14px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center}
+.pimg svg{width:52px;height:52px}
+.prod b,.prod strong,.prod span{display:block}
+.prod strong{font-size:15px;margin:1px 0 3px}
+.prod span{color:var(--muted);font-size:14.5px;line-height:1.4}
+.meta{font-size:13px;color:var(--muted);margin:4px 0 10px}
+.act{width:100%;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:600 15px/1 var(--body);padding:13px;cursor:pointer;animation:nudge 2.4s ease-in-out infinite}
+.act:disabled{opacity:.45;animation:none;cursor:default}
+@keyframes nudge{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--blue) 28%,transparent)}}
+.warn{display:flex;align-items:center;gap:8px;margin:12px 0 8px}
+.warn i{width:20px;height:20px;border-radius:50%;border:1.5px solid #C2410C;color:#C2410C;font:700 12px/17px var(--body);text-align:center;font-style:normal}
+.ok{display:flex;align-items:flex-start;gap:9px;margin:0}
+.ok i{width:18px;height:18px;border-radius:50%;background:var(--ok);flex:none;display:grid;place-items:center;margin-top:3px}
+.ok i::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.ok small{display:block;color:var(--muted);font-size:13.5px}
+.done{display:flex;gap:14px;align-items:center;padding:10px 0 12px;border-bottom:1px solid var(--line)}
+.done .big{font:700 30px/1 var(--display);color:var(--ok)}.done span{display:block;color:var(--muted);font-size:13.5px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.row+.fake{margin-top:12px}
+.trow{display:flex;justify-content:space-between;gap:14px;padding:11px 0;font-size:15px}
+.trow+.trow,.trow2+.trow2{border-top:1px solid var(--line)}
+.trow em{font-style:normal;color:var(--muted);text-align:right;font-size:14px}
+.trow2{padding:9px 0;font-size:15px}
+.post{padding:14px 16px 8px}.post h4{margin-bottom:10px}.post h5{margin:14px 0 6px}
+.ai ul{margin:8px 0;padding-left:22px}
+.ai p+p{margin-top:10px}
+
+/* site creation scenario */
+.mention{display:inline-block;background:var(--blue-soft);color:var(--blue);font-weight:600;font-size:14px;border-radius:7px;padding:1px 8px;margin-right:6px}
+.caret{display:inline-block;width:2px;height:1.05em;background:var(--ink);vertical-align:-2px;margin-left:1px;animation:blink 1s step-end infinite}
+.status{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:14.5px;margin-bottom:8px}
+.status.done i{width:16px;height:16px;border-radius:50%;background:var(--ok);flex:none;display:grid;place-items:center}
+.status.done i::after{content:"";width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.shimmer{background:linear-gradient(90deg,var(--muted) 0%,var(--ink) 50%,var(--muted) 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 1.6s linear infinite}
+@keyframes shim{to{background-position:-200% 0}}
+.pub{display:inline-block;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok);font-size:12px;font-weight:600;border-radius:6px;padding:3px 9px}
+.res{margin-top:14px}.res h4{margin:8px 0 4px}.res p{color:var(--muted);font-size:15px}.res .lk{margin-top:8px;font-size:15px;color:var(--ink)}.res .lk u{text-underline-offset:3px}
+.rise{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.site{margin-top:14px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
+.sbar{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:12.5px}
+.sbar b{font-weight:600}.sbar span{color:var(--muted);flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sbar span u{color:var(--blue);text-decoration:none;font-weight:600}
+.sbar em{font-style:normal;background:var(--blue);color:var(--blue-ink);border-radius:999px;padding:4px 11px;font-weight:600;font-size:12px}
+.siteview{position:relative;overflow:hidden;height:calc(var(--s,1)*360px);background:#F4EEE3}
+.sitein{width:560px;height:580px;transform-origin:0 0;transform:scale(var(--s,1));animation:sitescroll 16s ease-in-out 1.5s infinite alternate;color:#2b2418;font-family:'Newsreader',Georgia,serif;position:absolute;left:0;top:0}
+@keyframes sitescroll{from{transform:scale(var(--s,1)) translateY(0)}to{transform:scale(var(--s,1)) translateY(-220px)}}
+.snav{display:flex;align-items:center;gap:22px;height:44px;padding:0 22px;border-bottom:1px solid #d9cfbd;font-size:12px}
+.snav b{font-size:18px;font-weight:500;margin-right:auto;letter-spacing:-.01em}
+.shero{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);height:232px;overflow:hidden;background:#F4EEE3}
+.stext{padding:30px 24px;display:flex;flex-direction:column;gap:9px;justify-content:center}
+.stext small{font:600 8.5px/1 var(--body);letter-spacing:.16em;color:#6c6250}
+.stext h3{font:500 36px/.98 'Newsreader',Georgia,serif;letter-spacing:-.02em;color:#2b2418}
+.stext p{font:400 10.5px/1.45 var(--body);color:#4a4132;max-width:210px;margin:0}
+.sbtn{align-self:flex-start;background:#34402f;color:#f4eee3;font:500 10px/1 var(--body);padding:9px 14px;border-radius:2px}
+.shero img{width:100%;height:100%;min-height:0;object-fit:cover;display:block;max-width:none}
+.sstrip{background:#3c4b36;color:#e8e3d2;font:500 8.5px/28px var(--body);letter-spacing:.2em;text-align:center}.sstrip i{font-style:normal;margin:0 10px;opacity:.6}
+.sess{padding:26px 22px}.sess small{font:600 8.5px/1 var(--body);letter-spacing:.16em;color:#6c6250}
+.sess h3{font:500 28px/1.05 'Newsreader',Georgia,serif;margin:8px 0 16px;letter-spacing:-.015em}
+.scards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.scards img{width:100%;height:84px;object-fit:cover;display:block;max-width:none;margin-bottom:7px}
+.scards b{display:block;font:500 15px/1.1 'Newsreader',Georgia,serif}.scards span{display:block;font:400 8.5px/1.4 var(--body);color:#5a5040;margin-top:3px}
+.hl{position:absolute;right:10px;bottom:10px;background:#fff;color:#111;font:600 9px/1 var(--body);padding:6px 9px;border-radius:7px;box-shadow:0 1px 6px rgba(0,0,0,.18)}
+/* final banner */
+.banner{margin-top:40px}
+.rev{animation-direction:reverse;animation-duration:46s}
+.pill.big{padding:12px 30px 12px 12px;font-size:18px}
+.pill.big img{width:46px;height:46px}
+/* day grid, chips */
+.days{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+.day{display:grid;grid-template-columns:34px 1fr 54px;align-items:center;gap:10px;font-size:14px}
+.day span{color:var(--muted);font-weight:600}.day em{font-style:normal;color:var(--muted);text-align:right;font-size:13px}
+.sqs{display:flex;gap:5px}.sqs i{flex:1;height:16px;max-width:44px;border-radius:5px;border:1.5px solid var(--line)}.sqs i.on{background:var(--blue);border-color:var(--blue)}
+.trow small{display:block;color:var(--muted);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips span{background:var(--ink);color:var(--bg);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:500}
+/* use cases */
+.sec-head{max-width:680px}
+.picker{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:28px;font-size:15px;color:var(--muted)}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px;gap:2px}
+.seg button{display:flex;align-items:center;gap:8px;border:0;background:transparent;color:var(--ink);font:600 15px/1 var(--body);padding:9px 16px 9px 10px;border-radius:999px;cursor:pointer}
+.seg button img{width:22px;height:22px;border-radius:50%;background:var(--chip);border:1px solid var(--chip-line);padding:3px;object-fit:contain}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:32px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:26px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.card h3{font-size:25px}
+.card .q{color:var(--muted);font-size:16px;flex:1}
+.card a.try{align-self:flex-start;font-weight:600;font-size:15px;text-decoration:none;color:var(--blue);display:inline-flex;gap:8px;align-items:center;padding:6px 0}
+.card a.try:hover{text-decoration:underline}
+.card .ico{width:44px;height:44px;border-radius:14px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center}
+.card .ico svg{width:24px;height:24px}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:40px;counter-reset:s}
+.step{border-top:2px solid var(--ink);padding-top:20px;counter-increment:s}
+.step::before{content:"Step " counter(s);font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
+.step h3{font-size:26px;margin:10px 0}
+.step p{color:var(--muted)}
+.trust{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:28px;margin-top:64px;padding-top:40px;border-top:1px solid var(--line)}
+.trust h3{font-size:20px;font-family:var(--body);letter-spacing:0;font-weight:600;line-height:1.3}
+.trust p{color:var(--muted);margin-top:6px;font-size:16px}
+
+/* final */
+.final{background:var(--ink);color:var(--bg);border-radius:clamp(24px,4vw,40px);padding:clamp(36px,7vw,88px) clamp(20px,5vw,64px);text-align:center;margin-bottom:56px}
+.final h2{font-size:clamp(34px,6vw,68px);max-width:12em;margin:0 auto}
+.final .lead{color:color-mix(in srgb,var(--bg) 70%,transparent);margin:18px auto 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:40px;max-width:880px;margin-inline:auto}
+.tile{display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 12px 18px;border-radius:22px;background:color-mix(in srgb,var(--bg) 8%,transparent);border:1px solid color-mix(in srgb,var(--bg) 16%,transparent);
+  color:var(--bg);text-decoration:none;font-weight:600;font-size:16px;transition:transform .15s,background .15s}
+.tile:hover{transform:translateY(-3px);background:color-mix(in srgb,var(--bg) 16%,transparent)}
+.tile img{width:48px;height:48px;border-radius:50%;background:var(--chip);padding:9px;object-fit:contain}
+.tile small{font-weight:500;font-size:13px;opacity:.65}
+.code{display:flex;align-items:center;gap:12px;margin:34px auto 0;max-width:640px;text-align:left;background:color-mix(in srgb,var(--bg) 8%,transparent);border:1px solid color-mix(in srgb,var(--bg) 16%,transparent);border-radius:18px;padding:14px 14px 14px 20px}
+.code p{flex:1;font-size:15px;min-width:0;opacity:.9}
+.code .btn{background:var(--bg);color:var(--ink);padding:11px 18px;font-size:14px;flex:none}
+footer{padding-block:0 48px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:var(--ink);color:var(--bg);padding:14px 22px;border-radius:999px;font-weight:600;font-size:15px;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:calc(100vw - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:560px){.stats{grid-template-columns:1fr 1fr}}
+@media (max-width:820px){.demo{grid-template-columns:minmax(0,1fr)}.asks{flex-direction:row;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x proximity}.ask{flex:0 0 min(78%,300px);scroll-snap-align:start}nav .logo span{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.track{flex-wrap:wrap;width:auto;justify-content:center}.marquee{-webkit-mask-image:none;mask-image:none}.dup{display:none}}
+</style>
+
+<div class="wrap">
+<nav>
+  <a class="logo" href="#top" aria-label="Wix">__WIXLOGO__<span>in your AI</span></a>
+  <a class="btn btn-primary" href="#connect">Connect your agent</a>
+</nav>
+
+<header class="hero" id="top">
+  <div class="eyebrow">Wix is connected to the AI you already use</div>
+  <h1>Run your business from <span class="rot" id="rot" aria-live="off"></span></h1>
+  <p class="lead">Build your site, sell, take bookings and see how it's going. Just ask in plain words. No new tool to learn.</p>
+  <div class="cta-row" id="heroCta"></div>
+  <span class="more">Using something else? <a href="#connect">See all agents</a></span>
+
+  <div class="strip">
+    <p><b>Wix works with</b> every major AI agent, and the list keeps growing</p>
+    <div class="marquee" aria-label="Agents Wix is connected to"><div class="track" id="track"></div></div>
+  </div>
+</header>
+
+<section id="demo" style="padding-top:clamp(24px,4vw,48px)">
+  <div class="demo-head">
+    <div class="eyebrow">What it feels like</div>
+    <h2>Say what you need. It gets done on your real Wix site.</h2>
+    <p class="lead">Pick a request. Based on real ChatGPT answers on a Wix site. Business data is example data.</p>
+  </div>
+  <div class="demo">
+    <div class="asks" role="tablist" aria-label="Example requests" id="asks"></div>
+    <div>
+      <div class="chat">
+        <div class="chat-top"><img id="chatLogo" alt=""><span>ChatGPT</span></div>
+        <div class="msgs" id="msgs" aria-live="polite"></div>
+      </div>
+      <p class="note">Based on real ChatGPT conversations on a Wix site, shortened. Numbers and products are examples. Your agent shows what it plans to change and asks before it changes anything.</p>
+    </div>
+  </div>
+</section>
+
+<section id="uses">
+  <div class="sec-head">
+    <div class="eyebrow">Ask for anything</div>
+    <h2>Whatever you do in Wix, you can now just say it.</h2>
+    <p class="lead">Start with one of these. Each opens in your agent with the request ready to send.</p>
+    <div class="picker">Open in <div class="seg" id="seg" role="group" aria-label="Agent"></div></div>
+  </div>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section id="how">
+  <div class="sec-head">
+    <div class="eyebrow">Getting started</div>
+    <h2>Connected in about a minute.</h2>
+  </div>
+  <div class="steps">
+    <div class="step"><h3>Pick your agent</h3><p>ChatGPT, Claude, Gemini and more. Use the one you already open every day.</p></div>
+    <div class="step"><h3>Approve the connection</h3><p>Your agent adds Wix and asks you to sign in to your Wix account. You do it once.</p></div>
+    <div class="step"><h3>Start asking</h3><p>Describe what you want. Your agent works on your Wix site and reports back.</p></div>
+  </div>
+  <div class="trust">
+    <div><h3>You stay in charge</h3><p>Your agent shows you the plan and asks before it changes anything.</p></div>
+    <div><h3>It's your real site</h3><p>Everything happens in your Wix account, so it shows up in your dashboard like anything else.</p></div>
+    <div><h3>Any agent, same Wix</h3><p>Switch agents whenever you like. Your site, products and bookings stay put.</p></div>
+  </div>
+</section>
+
+<section id="connect" style="padding-top:0">
+  <div class="final">
+    <div class="eyebrow" style="color:color-mix(in srgb,var(--bg) 60%,transparent)">Connect your agent</div>
+    <h2 style="margin-top:14px">Wix is ready wherever you are.</h2>
+    <p class="lead">Pick your agent. It opens with the request that connects Wix.</p>
+    <div class="marquee banner" aria-label="Choose your agent"><div class="track rev" id="tiles"></div></div>
+  </div>
+  <footer><span>Wix works with AI agents through the Wix MCP.</span><span>Agent names and logos belong to their owners.</span></footer>
+</section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const LOGOS = __LOGOS__;
+const PHOTOS = __PHOTOS__;
+const enc = encodeURIComponent;
+LOGOS['claude-code']=LOGOS.claude;
+const P_PLUGIN = "Connect to Wix (install the Wix plugin if I don't have it) and show me what you can do for my business. Then ask me what to start with.";
+const P_CONN = P_PLUGIN.replace('plugin','connector');
+const P_PLAIN = "Connect to Wix and show me what you can do for my business. Then ask me what to start with.";
+const AGENTS = [
+  {id:'chatgpt', name:'ChatGPT', hero:true, kind:'plugin', url:p=>'https://chatgpt.com/?q='+enc(p), prompt:P_PLUGIN},
+  {id:'claude', name:'Claude', hero:true, kind:'connector', url:p=>'https://claude.ai/new?q='+enc(p), prompt:P_CONN},
+  {id:'gemini', name:'Gemini', kind:'copy', url:()=>'https://gemini.google.com/app', prompt:P_PLAIN},
+  {id:'muse', name:'Muse', kind:'connector', url:p=>'https://muse.ai/?prompt='+enc(p), prompt:P_CONN},
+  {id:'grok', name:'Grok', kind:'copy', url:()=>'https://grok.com/', prompt:P_PLAIN},
+  {id:'copilot', name:'Copilot', kind:'copy', url:()=>'https://m365.cloud.microsoft/chat', prompt:P_PLAIN},
+  {id:'claude-code', name:'Claude Code', coding:true, kind:'getapp', app:p=>'claude://code/new?q='+enc(p), url:()=>'https://code.claude.com/docs/en/desktop-quickstart', prompt:P_PLUGIN},
+  {id:'cursor', name:'Cursor', coding:true, kind:'plugin', app:p=>'cursor://anysphere.cursor-deeplink/prompt?text='+enc(p), url:p=>'https://cursor.com/link/prompt?text='+enc(p), prompt:P_PLUGIN},
+  {id:'codex', name:'Codex', coding:true, kind:'paste', app:p=>'codex://new?prompt='+enc(p), url:()=>'https://chatgpt.com/codex', prompt:P_PLUGIN},
+];
+/* desktop app links, tried first by the logo strip (same links as the Business Manager "Open in" menu) */
+const byIdApp={chatgpt:p=>'codex://new?prompt='+enc(p), claude:p=>'claude://claude.ai/new?q='+enc(p)};
+AGENTS.forEach(a=>{if(byIdApp[a.id])a.app=byIdApp[a.id]});
+const byId = Object.fromEntries(AGENTS.map(a=>[a.id,a]));
+const $ = s=>document.querySelector(s);
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const logo=(id,alt='')=>`<img src="${LOGOS[id]}" alt="${alt}">`;
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3600)}
+function copy(text){try{return navigator.clipboard.writeText(text).then(()=>true,()=>false)}catch(e){return Promise.resolve(false)}}
+
+/* launching: agents with a prompt link open it; the rest get the request on the clipboard */
+function bindLaunch(a,agent,prompt){
+  a.href=agent.url(prompt);a.target='_blank';a.rel='noopener';
+  a.addEventListener('click',()=>{copy(prompt);
+    if(agent.kind==='copy') toast('Request copied. Paste it into '+agent.name+' to connect Wix.');
+  });
+}
+
+/* hero */
+const rot=$('#rot');
+const rotAgents=AGENTS.filter(a=>!a.coding);
+rotAgents.forEach((a,i)=>{const s=el('span',i===0?'on':'',logo(a.id)+a.name);rot.appendChild(s)});
+let ri=0;
+setInterval(()=>{const s=rot.children;s[ri].classList.remove('on');ri=(ri+1)%s.length;s[ri].classList.add('on')},2200);
+['chatgpt','claude'].forEach(id=>{const a=byId[id];const b=el('a','agent-btn',logo(id)+'Connect '+a.name);bindLaunch(b,a,a.prompt);$('#heroCta').appendChild(b)});
+
+/* strip */
+const track=$('#track');
+/* a click opens the desktop app first and the web version if the app does not take over */
+const desktop=!/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+function openWeb(u){window.open(u,'_blank','noopener,noreferrer')}
+function launchAgent(a){
+  copy(a.prompt);
+  const web=a.url(a.prompt);
+  const done=()=>{if(a.kind==='copy')toast('Request copied. Paste it into '+a.name+' to connect Wix.');else if(a.kind==='paste')toast('Request copied. Paste it into '+a.name+'.');else if(a.kind==='getapp')toast('Request copied. Install '+a.name+', then paste it.')};
+  if(desktop&&a.app){
+    let left=false;const mark=()=>{left=true};
+    addEventListener('blur',mark);document.addEventListener('visibilitychange',mark);
+    const l=document.createElement('a');l.href=a.app(a.prompt);l.rel='noopener';document.body.appendChild(l);l.click();l.remove();
+    setTimeout(()=>{removeEventListener('blur',mark);document.removeEventListener('visibilitychange',mark);if(!left){openWeb(web);done()}},1500);
+  }else{openWeb(web);done()}
+}
+function pill(a,dup){const p=el('a','pill',logo(a.id)+a.name);p.href=a.url(a.prompt);p.target='_blank';p.rel='noopener';
+  p.title='Open '+a.name+' with the Wix connect request';if(dup)p.tabIndex=-1;
+  p.addEventListener('click',e=>{e.preventDefault();launchAgent(a)});return p}
+const d1=document.createDocumentFragment();AGENTS.forEach(a=>d1.appendChild(pill(a)));
+const dup=el('div','dup');dup.style.display='contents';dup.setAttribute('aria-hidden','true');AGENTS.forEach(a=>dup.appendChild(pill(a,true)));
+track.appendChild(d1);track.appendChild(dup);
+
+/* demo: shortened from real ChatGPT conversations on a Wix demo site (Ramat Gan Artisan Bakery) */
+/* chart: 30 days of sessions with weekend peaks, as an area chart drawn to one scale */
+const chartSVG=(()=>{
+  const data=Array.from({length:30},(_,i)=>{const dow=(i+1)%7,wk=(dow===5||dow===6)?1.32:1;return Math.round((118+i*3.4+Math.sin(i*1.9)*16)*wk)});
+  const top=Math.ceil(Math.max(...data)/100)*100,x0=36,x1=332,y0=12,y1=118;
+  const X=i=>x0+(x1-x0)*i/29,Y=v=>y1-(y1-y0)*v/top;
+  let g='';for(let k=0;k<=top/100;k++){const y=Y(k*100);g+=`<line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${x0-8}" y="${y+4}" text-anchor="end" font-size="10.5" fill="var(--muted)">${k*100}</text>`}
+  const pts=data.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`),line='M'+pts.join(' L'),area=line+` L${x1},${y1} L${x0},${y1}Z`;
+  const pk=data.indexOf(Math.max(...data));
+  const labels=[['Oct 27',0,'start'],['Nov 6',10,'middle'],['Nov 16',20,'middle'],['Nov 25',29,'end']].map(([t,i,a])=>`<text x="${X(i)}" y="136" text-anchor="${a}" font-size="10.5" fill="var(--muted)">${t}</text>`).join('');
+  return `<svg viewBox="0 0 340 144" role="img" aria-label="Sessions per day over 30 days, rising with a peak of ${data[pk]}"><defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--blue)" stop-opacity=".28"/><stop offset="1" stop-color="var(--blue)" stop-opacity="0"/></linearGradient></defs>${g}<path d="${area}" fill="url(#ga)"/><path d="${line}" fill="none" stroke="var(--blue)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(29)}" cy="${Y(data[29])}" r="4.5" fill="var(--blue)" stroke="var(--surface)" stroke-width="2"/><circle cx="${X(pk)}" cy="${Y(data[pk])}" r="3" fill="var(--surface)" stroke="var(--blue)" stroke-width="2"/><text x="${X(pk)}" y="${Y(data[pk])-9}" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">${data[pk]}</text>${labels}</svg>`})();
+const stat=(l,v,s)=>`<div class="stat"><span>${l}</span><b>${v}</b>${s?`<em>${s}</em>`:''}</div>`;
+const IC={card:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/>',pin:'<path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',gift:'<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9v11M3 9h18M12 9c-3 0-4-4-1.5-4S12 9 12 9zm0 0c3 0 4-4 1.5-4S12 9 12 9z"/>',bell:'<path d="M6 17V11a6 6 0 1112 0v6l1.5 2h-15z"/><path d="M10 21h4"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/>',search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',cart:'<path d="M5 8h14l-1.2 11H6.2z"/><path d="M9 8V6a3 3 0 016 0v2"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>'};
+const nxt=(t,d,b,ic)=>`<div class="nx"><div class="nxh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[ic]}</svg><b>${t}</b></div><span>${d}</span><div class="fake">${b}</div></div>`;
+const prod=(n,p,d,svg,bg)=>`<div class="prod"><div class="pimg" style="background:${bg}">${svg}</div><div><b>${n}</b><strong>${p}</strong><span>${d}</span></div></div>`;
+const babka=`<svg viewBox="0 0 64 64"><rect x="9" y="21" width="46" height="28" rx="13" fill="#b9753a"/><rect x="9" y="21" width="46" height="14" rx="7" fill="#d9a066"/><path d="M15 33c9-7 15 7 24 0s11-5 11-5M15 42c9-7 15 7 24 0s11-5 11-5" stroke="#6b3a1c" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M17 27c6-3 14-3 28 0" stroke="#f3d7a8" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`;
+const loaf=`<svg viewBox="0 0 64 64"><ellipse cx="32" cy="38" rx="23" ry="16" fill="#c98b4a"/><ellipse cx="32" cy="34" rx="23" ry="14" fill="#e0a865"/><path d="M20 27l6 12M30 24l6 14M41 27l4 11" stroke="#fbe9c8" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="32" cy="50" rx="20" ry="3" fill="#000" opacity=".08"/></svg>`;
+const box=`<svg viewBox="0 0 64 64"><rect x="8" y="30" width="48" height="24" rx="5" fill="#e7d3b0"/><rect x="6" y="24" width="52" height="10" rx="4" fill="#c9a36b"/><path d="M18 24c0-8 6-12 14-12s14 4 14 12z" fill="#e8b46c"/><path d="M24 22l3-8M32 22v-9M40 22l-3-8" stroke="#b9753a" stroke-width="2.6" stroke-linecap="round"/><circle cx="32" cy="44" r="4" fill="#d9776a"/></svg>`;
+const CREATE_PROMPT='create a site for my bakery, we sell high end sourdough bread and croissants. We also sell coffee and cold brew.';
+const CREATE_REPLY="I'll use Wix to set up a premium bakery website, with an editorial design focused on the bread, pastries and coffee.";
+const sitePreview=()=>`<div class="site"><div class="sbar"><b>Flour &amp; Fold</b><span><u>flourandfold.us</u> is available! <u>Connect domain</u></span><em>Dashboard</em></div>
+ <div class="siteview"><div class="sitein"><div class="snav"><b>flour &amp; fold.</b><span>The menu</span><span>Our philosophy</span></div>
+ <div class="shero"><div class="stext"><small>ARTISAN BAKERY &amp; COFFEE</small><h3>Good bread. Better mornings.</h3><p>Beautiful sourdough, golden croissants and really good coffee. A little luxury in the everyday.</p><span class="sbtn">Explore the menu →</span></div><img alt="" src="${PHOTOS.hero}"></div>
+ <div class="sstrip">SOURDOUGH<i>/</i>VIENNOISERIE<i>/</i>COFFEE</div>
+ <div class="sess"><small>THE DAILY ESSENTIALS</small><h3>Made for slow mornings.</h3><div class="scards">${[['Sourdough','A deeply golden crust, an open crumb, and the unmistakable character of sourdough.'],['Croissants','Delicate layers, a crisp exterior and a buttery center.'],['Coffee','A moment of comfort, served one cup at a time.'],['Cold brew','Smooth, refreshing coffee for slower afternoons.']].map(([n,t],i)=>`<div><img alt="" src="${PHOTOS['card'+i]}"><b>${n}</b><span>${t}</span></div>`).join('')}</div></div></div>
+ <div class="hl">Built on WIX Headless</div></div></div>`;
+const createResult=()=>`<span class="pub">Published on Wix</span><h4>Your bakery website: Flour &amp; Fold</h4><p>I've created a premium artisan bakery website with warm cream tones, elegant typography, large food photographs and a boutique European bakery aesthetic.</p><p class="lk"><u>Visit your live website ↗</u> · <u>Manage your site on Wix ↗</u></p>`;
+const createChips=()=>`<h5>What would you like to do next?</h5><div class="chips"><span>Enable online ordering</span><span>Customize branding</span><span>Add business details</span></div>`;
+const fitSites=()=>document.querySelectorAll('.siteview').forEach(v=>{if(v.clientWidth)v.style.setProperty('--s',(v.clientWidth/560).toFixed(4))});
+addEventListener('resize',fitSites);
+async function createRun(id){
+  const stop=()=>id!==runId;
+  const ub=el('div','bubble me','<span class="mention">Wix</span><span class="typed"></span><i class="caret"></i>');msgs.appendChild(ub);
+  const typed=ub.querySelector('.typed');
+  for(let i=1;i<=CREATE_PROMPT.length;i++){typed.textContent=CREATE_PROMPT.slice(0,i);await sleep(/[,.]/.test(CREATE_PROMPT[i-1])?170:26);if(stop())return}
+  await sleep(350);ub.querySelector('.caret').remove();
+  const ai=el('div','ai','<div class="status"><span class="shimmer">Thinking</span></div>');msgs.appendChild(ai);
+  await sleep(1000);if(stop())return;
+  const st=ai.querySelector('.status');st.innerHTML='<span class="shimmer">Creating premium bakery website</span>';
+  const p=el('p','','');ai.appendChild(p);const words=CREATE_REPLY.split(' ');
+  for(let i=1;i<=words.length;i++){p.textContent=words.slice(0,i).join(' ');await sleep(70);if(stop())return}
+  await sleep(500);st.innerHTML='<span class="shimmer">Uploading files to Wix Media Manager</span>';await sleep(1700);if(stop())return;
+  st.className='status done';st.innerHTML='<i></i><span>Created your site and published it</span>';
+  const r=el('div','res rise',createResult());ai.appendChild(r);await sleep(900);if(stop())return;
+  const sp=el('div','rise',sitePreview());ai.appendChild(sp);fitSites();await sleep(700);if(stop())return;
+  ai.appendChild(el('div','rise',createChips()));
+}
+const SCEN=[
+ {tag:'Create',ask:'Create a website for my bakery',turns:[{
+  user:CREATE_PROMPT,mention:true,worked:'',run:createRun,
+  html:()=>`<div class="status done"><i></i><span>Created your site and published it</span></div><p>${CREATE_REPLY}</p><div class="res">${createResult()}</div>${sitePreview()}${createChips()}`}]},
+ {tag:'Analytics',ask:'How did my site do over the last 30 days?',turns:[{
+  user:'On my Wix site: how did my site do over the last 30 days? Give me the key numbers and the 3 things I should do next. Keep it short.',worked:'Worked for 31s',
+  html:()=>`<h4>Your Wix site, last 30 days</h4><p class="sub">October 27 – November 25 · Verified Wix Analytics data</p>
+   <div class="stats">${stat('Unique visitors','4,820','↑ 18% from previous month')}${stat('Site sessions','6,215','↑ 21%')}${stat('Total sales','$12,480','↑ 32%')}${stat('Orders','412','↑ 27%')}${stat('Bookings','138','↑ 15%')}${stat('Conversion rate','3.9%','↑ 0.6 pts')}</div>
+   <div class="chartbox"><b>Traffic over time</b>${chartSVG}</div>
+   <p><b>Bottom line:</b> You're growing. Sales are up 32% and weekends bring the most visitors. Your biggest opportunity is the 38 carts left behind this month, worth about $1,240.</p>
+   <h5>Top 3 things to do next</h5>
+   <div class="nexts">${nxt('1. Win back abandoned carts','38 shoppers left without paying. A reminder email usually brings back 1 in 10.','Set up reminder emails','cart')}${nxt('2. Lean into weekends','Saturday visits convert 40% better. Promote your pastry box before Friday.','Create a weekend promotion','search')}${nxt('3. Fill quiet weekdays','Tuesday and Wednesday tastings are half empty. Offer a weekday discount.','Create a weekday offer','cal')}</div>
+   <p class="small">The numbers come from your Wix Analytics. I haven't made any changes.</p>`}]},
+ {tag:'Store',ask:'Add 3 products to my store',turns:[{
+  user:'On my Wix site: add 3 products to my store: a cinnamon babka for $14, a country sourdough loaf for $9, and a weekend pastry box for $32. Write a short description for each. Show me what you plan to add first and ask before you create anything.',worked:'',
+  html:()=>`<p>Here are the three products I plan to add to your existing Wix store.</p>
+   <div class="prods">${prod('Cinnamon Babka','$14.00','A rich, buttery babka swirled with cinnamon and brown sugar. Baked fresh every morning.',babka,'linear-gradient(135deg,#fbead0,#f0c98e)')}${prod('Country Sourdough Loaf','$9.00','Slow-fermented for 24 hours, with a crackly crust and a soft, tangy crumb.',loaf,'linear-gradient(135deg,#f6e7cf,#e8c391)')}${prod('Weekend Pastry Box','$32.00','Six hand-picked pastries, packed fresh for pickup or delivery.',box,'linear-gradient(135deg,#fbe3d8,#f1bfa6)')}
+   <p class="meta">3 physical products · USD pricing assumed · Inventory not specified</p>
+   <button class="act" type="button" data-next="1">Approve &amp; add all 3 products</button></div>
+   <p><b>Nothing has been created yet.</b> Shall I add all three products to your Wix store?</p>`},
+  {user:'Approve and create all three proposed products on my Wix site.',worked:'Worked for 6s',
+  html:()=>`<p>I checked your site, <b>Ramat Gan Artisan Bakery</b>.</p><p class="warn"><i>!</i><b>Wix Stores is not installed.</b></p>
+   <p>Your site's currency is USD, so the approved prices are compatible. I need to install Wix Stores before creating the products.</p>
+   <ul><li>Cinnamon Babka: $14</li><li>Country Sourdough Loaf: $9</li><li>Weekend Pastry Box: $32</li></ul><p><b>No products have been created yet.</b></p><button class="act" type="button" data-next="2">Install Wix Stores &amp; add products</button>`},
+  {user:'Install Wix Stores on my Wix site and create all three previously approved products with their prices and descriptions.',worked:'',
+  html:()=>`<p class="ok"><i></i><span><b>Wix Stores successfully installed</b> on Ramat Gan Artisan Bakery.</span></p>
+   <div class="prods"><div class="done"><b class="big">3/3</b><div><b>Products successfully created</b><span>Names, prices and descriptions verified in Wix.</span></div></div>
+   ${['Cinnamon Babka|$14.00','Country Sourdough Loaf|$9.00','Weekend Pastry Box|$32.00'].map(x=>{const[n,p]=x.split('|');return `<div class="row"><p class="ok"><i></i><span><b>${n}</b><small>Description added · Visible</small></span></p><strong>${p}</strong></div>`}).join('')}
+   <div class="fake dark">View products in Wix</div></div>
+   <p><b>Still to do:</b> All three products are out of stock because inventory quantities weren't specified. Product photos haven't been uploaded.</p><div class="fake">Add photos &amp; inventory</div>`}]},
+ {tag:'Bookings',ask:'Show me this week\'s bakery tastings',turns:[{
+  user:'On my Wix site: show me this week\'s bookings and where I still have open tasting slots.',worked:'Worked for 12s',
+  html:()=>`<h4>Bakery tastings, this week</h4><p class="sub">Monday Nov 23 – Sunday Nov 29 · Live from Wix Bookings</p>
+   <div class="stats">${stat('Bookings','16','↑ 3 from last week')}${stat('Revenue','$240','↑ 25%')}${stat('New customers','9','56% of bookings')}</div>
+   <div class="chartbox"><b>Slots by day</b><div class="days">${[['Mon',2,4],['Tue',3,4],['Wed',1,4],['Thu',4,4],['Fri',3,4],['Sat',2,6],['Sun',1,4]].map(([n,b,t])=>`<div class="day"><span>${n}</span><div class="sqs">${Array.from({length:t},(_,i)=>`<i class="${i<b?'on':''}"></i>`).join('')}</div><em>${b===t?'Full':(t-b)+' open'}</em></div>`).join('')}</div></div>
+   <h5>Next up</h5>
+   <div class="nexts">${[['Tomorrow · 10:00','Noa Levi','2 guests · paid $30'],['Tomorrow · 11:30','Daniel Mor','1 guest · paid $15'],['Tomorrow · 14:00','Maya Cohen','3 guests · paid $45']].map(([t,n,g])=>`<div class="trow"><span><b>${n}</b><small>${t}</small></span><em>${g}</em></div>`).join('')}</div>
+   <p style="margin-top:12px"><b>Bottom line:</b> Thursday is full and Saturday has 4 open slots. Weekends are where new customers book first.</p>
+   <h5>Suggested next steps</h5>
+   <div class="nexts">${nxt('Remind tomorrow\'s guests','3 people are booked for tomorrow morning.','Send reminders','bell')}${nxt('Fill Saturday','4 slots are still open. Share them with your subscribers.','Create a Saturday offer','mail')}</div>
+   <p class="small">Live data from your Wix Bookings. I haven't changed anything.</p>`}]},
+ {tag:'Blog',ask:'Write a blog post about sourdough',turns:[{
+  user:'On my Wix site: write a blog post about how to tell when sourdough is ready to bake. Show me the draft first and ask before you publish anything.',worked:'',
+  html:()=>`<p>Here's the proposed blog post for your Wix site, written in a warm, approachable artisan bakery tone.</p>
+   <div class="prods post"><h4>How to Tell When Your Sourdough Is Ready to Bake</h4>
+   <p>There's something magical about baking your own sourdough. But knowing exactly when your dough is ready for the oven can be one of the trickiest parts of the process.</p><p><b>The secret? Trust your dough, not just the clock.</b></p>
+   <h5>1. Look for a noticeable rise</h5><p>Your dough should look fuller, puffier and lighter than when you shaped it.</p>
+   <h5>2. Try the poke test</h5><p>Gently press a lightly floured finger into your dough.</p>
+   <ul><li><b>Springs back quickly:</b> it probably needs more time.</li><li><b>Springs back slowly, leaving a slight indentation:</b> it's likely ready to bake.</li><li><b>Doesn't spring back:</b> it may be overproofed.</li></ul>
+   <h5>3. Look for air bubbles</h5><p>Small bubbles beneath the surface are a good sign that fermentation is happening.</p></div>
+   <h5>Proposed blog settings</h5>
+   <div class="nexts"><div class="trow"><span>Category</span><em>Baking Tips</em></div><div class="trow"><span>Reading time</span><em>2–3 minutes</em></div><div class="trow"><span>SEO title</span><em>How to Tell When Sourdough Is Ready to Bake</em></div></div>
+   <p style="margin-top:12px"><b>Nothing has been created or published on Wix yet.</b></p>
+   <div class="fake dark">Approve &amp; publish</div><div class="fake">Save as unpublished draft</div><div class="fake">Request changes</div>`}]},
+ {tag:'Plan',ask:'What should I do for my business this week?',turns:[{
+  user:'On my Wix site: what are the 5 most useful things you can do for my business this week? Look at my site first. Keep it short and practical.',worked:'Worked for 10s',
+  html:()=>`<p>I checked your <b>Ramat Gan Artisan Bakery</b>. It's published, with Wix Stores, Payments, Invoices and SEO installed.</p>
+   <h5>Your top 5 priorities this week</h5>
+   <div class="nexts">${nxt('1. Set up your bakery catalog','Add sourdough, croissants, sandwiches and coffee with prices, photos and descriptions.','Set up products','cart')}${nxt('2. Get ready to accept orders','Check payments, checkout, pickup options and currency settings.','Check checkout','card')}${nxt('3. Launch a weekend promotion','Create a coffee-and-croissant bundle to attract customers.','Plan promotion','gift')}${nxt('4. Improve local discoverability','Optimize business information, opening hours, location and metadata for Ramat Gan.','Improve visibility','pin')}${nxt('5. Offer bakery tasting sessions','Set up bookable experiences to generate additional revenue.','Set up tastings','cal')}</div>
+   <p style="margin-top:12px">I'd start with #1 and #2 to make the website revenue-ready.</p><p class="small">No changes have been made.</p>`}]},
+ {tag:'Announce',ask:'Announce my weekend special',turns:[{
+  user:'On my Wix site: I\'m running a weekend special, free coffee with any pastry box. Draft a short announcement for my customers. Show me the draft and ask before you send or publish anything.',worked:'',
+  html:()=>`<p>Here's a short, friendly announcement for your bakery customers.</p>
+   <div class="prods post"><h4>☕ Weekend Special: Free Coffee on Us! 🥐</h4><p>Make your weekend a little sweeter! Get a <b>free coffee</b> with any pastry box you purchase this weekend.</p><p>Freshly baked pastries, delicious coffee, and the perfect weekend treat.</p><p>Come hungry, leave happy!</p><p class="small">Ramat Gan Artisan Bakery</p></div>
+   <h5>How would you like to share it?</h5>
+   <div class="chips"><span>Email campaign</span><span>Website banner</span><span>Social media post</span></div>
+   <p style="margin-top:12px"><b>This is a draft only.</b> Nothing has been changed, sent or published. I'll ask for your approval before going live.</p>`}]}
+];
+let cur=0,runId=0,userPicked=false;
+const asks=$('#asks'),msgs=$('#msgs');
+SCEN.forEach((s,i)=>{const b=el('button','ask',`<small>${s.tag}</small>${s.ask}`);b.type='button';b.setAttribute('role','tab');b.onclick=()=>{userPicked=true;play(i,true)};asks.appendChild(b)});
+$('#chatLogo').src=LOGOS.chatgpt;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const reduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function aiBlock(t){return el('div','ai',(t.worked?`<div class="worked">${t.worked}</div>`:'')+t.html())}
+function wireActions(root,s,id){root.querySelectorAll('.act').forEach(b=>b.onclick=async()=>{b.disabled=true;userPicked=true;await addTurn(s,+b.dataset.next,id,true)})}
+async function addTurn(s,k,id,animate){
+  const t=s.turns[k];
+  if(t.run&&animate&&!reduce()){await t.run(id);return}
+  msgs.appendChild(el('div','bubble me',(t.mention?'<span class="mention">Wix</span>':'')+t.user));
+  if(animate&&!reduce()){const ty=el('div','typing','<i></i><i></i><i></i>');msgs.appendChild(ty);msgs.scrollTop=msgs.scrollHeight;await sleep(1100);if(id!==runId)return;ty.remove()}
+  const ai=aiBlock(t);msgs.appendChild(ai);wireActions(ai,s,id);fitSites();
+  if(animate&&k>0)msgs.scrollTo({top:msgs.scrollHeight,behavior:reduce()?'auto':'smooth'});
+}
+/* after a scenario loads, the chat scrolls slowly on its own so the whole answer comes into view */
+let scrollRaf=0,scrollTimer=0,scrollMs=0,rotT=0,hovering=false;
+function autoScroll(){
+  cancelAnimationFrame(scrollRaf);clearTimeout(scrollTimer);scrollMs=0;
+  if(reduce())return;
+  const to=msgs.scrollHeight-msgs.clientHeight;if(to<=4)return;
+  const dur=Math.min(12000,Math.max(3500,to*16));scrollMs=1400+dur;
+  scrollTimer=setTimeout(()=>{const from=msgs.scrollTop,t0=performance.now();
+    const step=t=>{const p=Math.min(1,(t-t0)/dur),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;msgs.scrollTop=from+(to-from)*e;if(p<1)scrollRaf=requestAnimationFrame(step)};
+    scrollRaf=requestAnimationFrame(step)},1400);
+}
+['wheel','touchstart','pointerdown'].forEach(ev=>msgs.addEventListener(ev,()=>{cancelAnimationFrame(scrollRaf);clearTimeout(scrollTimer)},{passive:true}));
+async function play(i,animate){
+  cur=i;const id=++runId;
+  document.querySelectorAll('.ask').forEach((b,j)=>b.setAttribute('aria-selected',j===i));
+  msgs.innerHTML='';msgs.scrollTop=0;
+  const bt=asks.children[i];if(bt&&asks.scrollWidth>asks.clientWidth)asks.scrollTo({left:bt.offsetLeft-16,behavior:'smooth'});
+  await addTurn(SCEN[i],0,id,animate);
+  autoScroll();scheduleNext();
+}
+play(0,false);
+/* the demo moves on by itself after the answer has finished scrolling (6 seconds at least) until the visitor picks one; it waits while the pointer is on it */
+const demoEl=document.querySelector('.demo');
+demoEl.addEventListener('pointerenter',()=>hovering=true);demoEl.addEventListener('pointerleave',()=>hovering=false);
+let demoSeen=false;
+new IntersectionObserver((es,o)=>{if(es[0].isIntersecting&&!demoSeen){demoSeen=true;o.disconnect();if(!userPicked)play(0,true)}},{threshold:.35}).observe(demoEl);
+function scheduleNext(){clearTimeout(rotT);if(userPicked||!demoSeen)return;
+  rotT=setTimeout(()=>{if(userPicked)return;if(document.hidden||hovering){scheduleNext();return}play((cur+1)%SCEN.length,true)},Math.max(6000,scrollMs+2500))}
+
+/* use cards */
+const ICON={
+ create:'<path d="M12 3l1.8 4.7L18.5 9l-4.7 1.3L12 15l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/>',
+ sell:'<path d="M5 8h14l-1.2 11H6.2z"/><path d="M9 8V6a3 3 0 016 0v2"/>',
+ book:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>',
+ write:'<path d="M5 19l1-4L16.5 4.5a2 2 0 013 3L9 18z"/><path d="M14 7l3 3"/>',
+ know:'<path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/>',
+ found:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>'};
+const CARDS=[
+ ['create','Create a site','Describe your business and get a first version with pages, images and text.','Build me a website for my business. Ask me a few questions first.'],
+ ['sell','Sell more','Add products, set prices, run a sale or check your orders.','Add a 20% sale on my best-selling products and show me the plan before you apply it.'],
+ ['book','Fill your calendar','See who booked, change your hours or send a reminder.','Show me this week\'s bookings and tell me where I have open slots.'],
+ ['write','Write and publish','Blog posts, product descriptions and page text in your own voice.','Write a blog post for my business and save it as a draft for me to review.'],
+ ['know','Know what\'s working','Ask about visitors, sales and bookings in plain words.','How did my site do over the last 30 days? Give me the key numbers and the 3 things I should do next.'],
+ ['found','Get found','Improve titles and descriptions so people find you on Google.','Check my pages for search problems and suggest fixes. Ask before changing anything.']];
+let cardAgent='chatgpt';
+const cards=$('#cards');
+function wrapPrompt(agent,task){const conn=agent.kind==='connector'?'connector':'plugin';
+  return `Connect to Wix (install the Wix ${conn} if I don't have it) and open my site.\n\n${task}`}
+function drawCards(){
+  cards.innerHTML='';const ag=byId[cardAgent];
+  CARDS.forEach(([ic,t,d,task])=>{
+    const c=el('div','card',`<div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[ic]}</svg></div><h3>${t}</h3><p class="q">${d}</p>`);
+    const a=el('a','try','Try in '+ag.name+' <span aria-hidden="true">→</span>');bindLaunch(a,ag,wrapPrompt(ag,task));c.appendChild(a);cards.appendChild(c)});
+}
+const seg=$('#seg');
+['chatgpt','claude'].forEach(id=>{const a=byId[id];const b=el('button','',logo(id)+a.name);b.type='button';b.dataset.id=id;
+  b.onclick=()=>{cardAgent=id;seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.id===cardAgent));drawCards()};seg.appendChild(b)});
+seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.id===cardAgent));
+drawCards();
+
+/* final banner: every agent, same launch as the strip */
+const fin=$('#tiles'),f1=document.createDocumentFragment();AGENTS.forEach(a=>{const p=pill(a);p.classList.add('big');f1.appendChild(p)});
+const fd=el('div','dup');fd.style.display='contents';fd.setAttribute('aria-hidden','true');AGENTS.forEach(a=>{const p=pill(a,true);p.classList.add('big');fd.appendChild(p)});
+fin.appendChild(f1);fin.appendChild(fd);
+</script>
